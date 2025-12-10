@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Little Sophie Cat Game 🧡</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background: radial-gradient(circle at top, #ffe6c7 0, #ffd2a1 35%, #ffb46b 65%, #ff9b5c 100%);
+      color: #2b1b13;
+    }
+
+    .game-wrapper {
+      width: 100%;
+      max-width: 420px;
+      padding: 14px;
+    }
+
+    .game-card {
+      background: rgba(255, 255, 255, 0.9);
+      border-radius: 24px;
+      box-shadow: 0 14px 25px rgba(0, 0, 0, 0.15);
+      padding: 18px 16px 20px;
+      backdrop-filter: blur(6px);
+      border: 1px solid rgba(255, 255, 255, 0.8);
+    }
+
+    .header {
+      text-align: center;
+      margin-bottom: 14px;
+    }
+
+    .title {
+      font-size: 1.4rem;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .subtitle {
+      font-size: 0.9rem;
+      opacity: 0.8;
+    }
+
+    .cat-paws {
+      margin-top: 6px;
+      font-size: 1.5rem;
+    }
+
+    .stats-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+      font-size: 0.9rem;
+    }
+
+    .pill {
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(255, 180, 112, 0.12);
+      border: 1px solid rgba(255, 146, 68, 0.6);
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 0.8rem;
+    }
+
+    .score-value {
+      font-weight: 700;
+    }
+
+    .play-area {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 3 / 4;
+      background: linear-gradient(135deg, #fff6eb 0%, #ffe9d1 40%, #ffe0c3 100%);
+      border-radius: 20px;
+      overflow: hidden;
+      border: 2px solid #ffc28a;
+    }
+
+    .floor {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 24%;
+      background: repeating-linear-gradient(
+        -45deg,
+        #fbbf77,
+        #fbbf77 10px,
+        #f9a958 10px,
+        #f9a958 20px
+      );
+      opacity: 0.8;
+    }
+
+    .paw-print {
+      position: absolute;
+      font-size: 1.4rem;
+      opacity: 0.25;
+      pointer-events: none;
+    }
+
+    .cat {
+      position: absolute;
+      width: 64px;
+      height: 64px;
+      border-radius: 22px;
+      background: radial-gradient(circle at 30% 20%, #ffeec2 0, #ffb347 45%, #ff9533 100%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 10px 16px rgba(0, 0, 0, 0.18);
+      transform: translate(-50%, -50%);
+      cursor: pointer;
+      touch-action: manipulation;
+      border: 2px solid rgba(255, 255, 255, 0.9);
+      transition: transform 0.09s ease-out;
+    }
+
+    .cat-face {
+      font-size: 1.6rem;
+      margin-bottom: 2px;
+    }
+
+    .cat-label {
+      font-size: 0.6rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: #4b2f22;
+    }
+
+    .cat:active {
+      transform: translate(-50%, -50%) scale(0.93);
+    }
+
+    .overlay {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(145deg, rgba(27, 12, 6, 0.82), rgba(70, 35, 18, 0.95));
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 18px;
+      text-align: center;
+      color: #ffe8d0;
+      z-index: 10;
+    }
+
+    .overlay.hidden {
+      display: none;
+    }
+
+    .overlay-inner {
+      max-height: 100%;
+      overflow-y: auto;
+    }
+
+    .overlay-title {
+      font-size: 1.3rem;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    .overlay-subtitle {
+      font-size: 0.9rem;
+      margin-bottom: 12px;
+      opacity: 0.9;
+    }
+
+    .btn {
+      display: inline-flex;
+      justify-content: center;
+      align-items: center;
+      padding: 9px 16px;
+      margin-top: 6px;
+      border-radius: 999px;
+      border: none;
+      outline: none;
+      background: linear-gradient(135deg, #ffb347, #ff914d);
+      color: #2b1209;
+      font-weight: 700;
+      font-size: 0.95rem;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+      box-shadow: 0 10px 18px rgba(0, 0, 0, 0.28);
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+
+    .btn:active {
+      transform: translateY(1px) scale(0.98);
+      box-shadow: 0 6px 10px rgba(0, 0, 0, 0.3);
+    }
+
+    .poem {
+      text-align: left;
+      font-size: 0.95rem;
+      line-height: 1.4;
+      margin-top: 10px;
+      white-space: pre-line;
+    }
+
+    .poem span {
+      color: #ffd28b;
+      font-weight: 600;
+    }
+
+    @media (max-width: 380px) {
+      .game-card {
+        padding: 14px 12px 16px;
+      }
+      .title {
+        font-size: 1.25rem;
+      }
+      .cat {
+        width: 60px;
+        height: 60px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="game-wrapper">
+    <div class="game-card">
+      <div class="header">
+        <div class="title">Little Sophie’s Cat Game 🧡</div>
+        <div class="subtitle">Catch all my tiny orange babies to unlock your message.</div>
+        <div class="cat-paws">🐾🐱🐾</div>
+      </div>
+
+      <div class="stats-row">
+        <div class="pill">
+          🐱 Cats caught:
+          <span class="score-value" id="score">0</span>/12
+        </div>
+        <div class="pill">
+          🧡 For my <strong>tiny cute baby</strong>
+        </div>
+      </div>
+
+      <div class="play-area" id="playArea">
+        <div class="floor"></div>
+
+        <!-- decorative paw prints -->
+        <div class="paw-print" style="top: 12%; left: 12%;">🐾</div>
+        <div class="paw-print" style="top: 25%; right: 14%;">🐾</div>
+        <div class="paw-print" style="bottom: 30%; left: 22%;">🐾</div>
+        <div class="paw-print" style="bottom: 14%; right: 18%;">🐾</div>
+
+        <!-- overlays -->
+        <div class="overlay" id="startOverlay">
+          <div class="overlay-inner">
+            <div class="overlay-title">Hi my little Sophie 🐱</div>
+            <div class="overlay-subtitle">
+              Tap the little orange cats as they pop up.<br />
+              Catch all 12 to see what your man really feels.
+            </div>
+            <button class="btn" id="startBtn">Start game</button>
+          </div>
+        </div>
+
+        <div class="overlay hidden" id="endOverlay">
+          <div class="overlay-inner">
+            <div class="overlay-title">You caught all my cats 🧡</div>
+            <div class="overlay-subtitle">
+              So now you get the truth, straight from your guy.
+            </div>
+
+            <div class="poem">
+              My <span>tiny cute baby</span>, my <span>little Sophie</span>,<br>
+              my <span>little cutie pie</span>, sweetest energy.<br>
+              <span>Face card valid</span>, body so snatched,<br>
+              the <span>prettiest</span> girl, no one could match.<br><br>
+
+              Hottest little baby, glow so insane,<br>
+              you calm my heart and you ease my brain.<br>
+              You’re my comfort, my safest home,<br>
+              with you beside me, I’m never alone.<br><br>
+
+              You’re my g forever, that’s real, no cap,<br>
+              I love you still fam, no breaks, no gaps.<br>
+              Most precious soul that I’ve ever known,<br>
+              my cute orange cat queen, my heart, my home. ❤️
+            </div>
+
+            <button class="btn" id="playAgainBtn" style="margin-top: 14px;">
+              Play again 🐱
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const playArea = document.getElementById("playArea");
+    const startOverlay = document.getElementById("startOverlay");
+    const endOverlay = document.getElementById("endOverlay");
+    const startBtn = document.getElementById("startBtn");
+    const playAgainBtn = document.getElementById("playAgainBtn");
+    const scoreEl = document.getElementById("score");
+
+    const TARGET_CATS = 12;
+    let score = 0;
+    let gameActive = false;
+
+    function resetGame() {
+      score = 0;
+      gameActive = false;
+      scoreEl.textContent = "0";
+      removeAllCats();
+      endOverlay.classList.add("hidden");
+      startOverlay.classList.remove("hidden");
+    }
+
+    function startGame() {
+      score = 0;
+      gameActive = true;
+      scoreEl.textContent = "0";
+      startOverlay.classList.add("hidden");
+      endOverlay.classList.add("hidden");
+      removeAllCats();
+      spawnCat();
+    }
+
+    function endGame() {
+      gameActive = false;
+      removeAllCats();
+      endOverlay.classList.remove("hidden");
+    }
+
+    function removeAllCats() {
+      const cats = playArea.querySelectorAll(".cat");
+      cats.forEach((cat) => cat.remove());
+    }
+
+    function randomPosition() {
+      // keep cats away from extreme edges & overlays
+      const paddingPercentX = 12;
+      const paddingPercentY = 15;
+      const x = paddingPercentX + Math.random() * (100 - paddingPercentX * 2);
+      const y = paddingPercentY + Math.random() * (100 - paddingPercentY * 2);
+      return { x, y };
+    }
+
+    function spawnCat() {
+      if (!gameActive) return;
+
+      const { x, y } = randomPosition();
+      const cat = document.createElement("div");
+      cat.className = "cat";
+      cat.style.left = x + "%";
+      cat.style.top = y + "%";
+
+      const catFace = document.createElement("div");
+      catFace.className = "cat-face";
+      // cute orange-ish cat emoji
+      catFace.textContent = "🐱";
+
+      const label = document.createElement("div");
+      label.className = "cat-label";
+
+      const labels = [
+        "tiny baby",
+        "cutie pie",
+        "little sophie",
+        "hot baby",
+        "pretty gyal",
+        "my g",
+        "my fam",
+        "main character",
+        "peng ting",
+        "face card",
+        "body snatched",
+        "my love"
+      ];
+      label.textContent = labels[Math.floor(Math.random() * labels.length)];
+
+      cat.appendChild(catFace);
+      cat.appendChild(label);
+
+      cat.addEventListener("click", () => {
+        if (!gameActive) return;
+
+        score++;
+        scoreEl.textContent = score.toString();
+        cat.remove();
+
+        if (score >= TARGET_CATS) {
+          endGame();
+        } else {
+          // small delay then spawn another cat
+          setTimeout(spawnCat, 220);
+        }
+      });
+
+      // also make it work nicely for taps (mobile browsers usually handle click,
+      // but this keeps it snappy)
+      cat.addEventListener("touchstart", (e) => {
+        e.preventDefault();
+        cat.click();
+      }, { passive: false });
+
+      playArea.appendChild(cat);
+    }
+
+    startBtn.addEventListener("click", startGame);
+    playAgainBtn.addEventListener("click", startGame);
+  </script>
+</body>
+</html>
+
